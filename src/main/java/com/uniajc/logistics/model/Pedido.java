@@ -1,5 +1,9 @@
 package com.uniajc.logistics.model;
 
+import com.uniajc.logistics.exception.PedidoException;
+import com.uniajc.logistics.strategy.EnvioEstandar;
+import com.uniajc.logistics.strategy.EstrategiaEnvio;
+
 public class Pedido {
     private String id;
     private String cliente;
@@ -11,6 +15,7 @@ public class Pedido {
     private boolean zonaCoberturaValida;
     private boolean aprobado;
     private String motivoRechazo;
+    private EstrategiaEnvio estrategiaEnvio;
 
     public Pedido(String id, String cliente, String destino, double montoBase, double pesoKg,
                   boolean stockDisponible, boolean clienteConHistorial, boolean zonaCoberturaValida) {
@@ -24,6 +29,22 @@ public class Pedido {
         this.zonaCoberturaValida = zonaCoberturaValida;
         this.aprobado = false;
         this.motivoRechazo = "";
+        this.estrategiaEnvio = new EnvioEstandar();
+    }
+
+    public void setEstrategiaEnvio(EstrategiaEnvio estrategiaEnvio) {
+        if (estrategiaEnvio == null) {
+            throw new PedidoException("La estrategia de envío no puede ser nula.");
+        }
+        this.estrategiaEnvio = estrategiaEnvio;
+    }
+
+    public double calcularCostoEnvio() {
+        return this.estrategiaEnvio.calcularCostoEnvio(this);
+    }
+
+    public double calcularTotal() {
+        return this.montoBase + calcularCostoEnvio();
     }
 
     public void aprobar() {
@@ -46,4 +67,5 @@ public class Pedido {
     public boolean isZonaCoberturaValida() { return zonaCoberturaValida; }
     public boolean isAprobado() { return aprobado; }
     public String getMotivoRechazo() { return motivoRechazo; }
+    public EstrategiaEnvio getEstrategiaEnvio() { return estrategiaEnvio; }
 }
